@@ -3,6 +3,9 @@
 background_opacity 0.72
 # Ask the compositor for blur explicitly; see the note in foot.ini.
 background_blur 1
+# kitty accepts an opacity change on reload only when this is on from launch;
+# Omarchy's own kitty.conf sets it for Glassy windows.
+dynamic_background_opacity yes
 
 foreground #d7dae0
 background #0b0b0b

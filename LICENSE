@@ -24,8 +24,4 @@ The license above covers the theme's own files only. It does not cover:
 
   * the wallpapers in backgrounds/, which are third-party artwork included
     under the terms their authors set — see the Backgrounds section of
-    README.md;
-  * brand/omarchy-logo.svg and the unlock.png / preview-unlock.png derived
-    from it. The Omarchy mark belongs to the Omarchy Foundation and is a
-    pending trademark; it is used here only to identify Omarchy on the boot
-    splash of an Omarchy theme.
+    README.md.

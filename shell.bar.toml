@@ -15,9 +15,8 @@
 # lighter, so it reads as chrome resting on the black rather than as a hole cut
 # in it.
 #
-# This only shows when the bar's own transparent mode is off (Omarchy Menu ->
-# Style -> Bar -> Transparency, or `omarchy-bar transparent false`); in that
-# mode the bar draws no background at all and no theme tint can reach it.
+# This shows in full only with `omarchy bar background opaque`: glassy caps the
+# alpha at 0.35, and none draws no background at all.
 background       = "#171717"
 background-alpha = 0.62
 text             = "#d7dae0"
