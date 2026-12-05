@@ -157,8 +157,9 @@ Re-applying advances the wallpaper rotation; this machine pins it back with
 Editing `colors.toml` makes `preview.png` and `preview-full.png` stale
 (`PREVIEW_WORKSPACE=<n> ./tools/capture-preview.sh`, needs an empty
 workspace; commit first, Neovim's git signs mark uncommitted lines in the
-shot). It opens Files (`folio`), whose sidebar lists every folder in `$HOME`:
-look at both shots before committing them, they are published.
+shot). Files (`folio`) lists every folder in `$HOME` in its sidebar, so the script
+runs it in a stand-in home with only the usual folders. Still look at both
+shots before committing them: they are published.
 
 ## Machine context
 
