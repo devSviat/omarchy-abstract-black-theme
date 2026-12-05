@@ -6,7 +6,7 @@ neutral black surfaces, Hyprland blur, and a single cold silver-blue accent.
 
 Derived from `~/Projects/omarchy-star-wars-theme` (glass recipe, animation
 speeds, shell section layout) and `~/Projects/omarchy-devsviat-theme` (both
-wallpapers, the unlock/Plymouth mechanics). That repo's `docs/RESEARCH.md` is
+wallpapers). That repo's `docs/RESEARCH.md` is
 the full account of how Omarchy 4 theming works and is not duplicated here.
 
 The design brief and the reasoning behind each value are in
@@ -50,10 +50,12 @@ opaque terminals. The user-facing account is "Two ways to install" in
 README.md; keep it in step with the script. Rerun the script after adding or
 renaming a top-level file.
 
-`unlock.png` is the one file copied rather than linked: since Omarchy 4.0.5
-`omarchy-plymouth-set` rejects a symlinked logo ("Logo file is a symlink, which
-is not accepted"). Rerun the script after regenerating it, or "Set unlock"
-picks up the stale copy.
+Because the staged theme is symlinks into this repo, anything Omarchy edits
+in place with `sed --follow-symlinks` lands in the repo. Today that is
+`omarchy-theme-set-glass`, and only with Appearance -> Windows -> Glassy on:
+it appends a block to `ghostty.conf` (the `.example` here) and, through the
+machine's `~/.config/gtk-4.0/gtk.css` link, to `gtk.css`. That toggle is off
+on this machine; if it is ever on, `git diff` shows the block — never commit it.
 
 `preview.png` is the gallery install and `preview-full.png` the full one,
 linked in as the switcher thumbnail.
@@ -96,26 +98,25 @@ blur behind it, so the window is translucent but sharp and no Hyprland setting
 can override that. foot reads `alpha` only at startup — a terminal opened
 before the theme was applied stays opaque until reopened.
 
-## unlock.png is the Omarchy mark, recoloured
+## Boot splash: colours only, since Omarchy 4.6
 
-`brand/omarchy-logo.svg` is the official mark from https://omarchy.org/brand/
-(the labyrinth "O", **not** the OMARCHY wordmark — the user asked for the logo,
-not the text). `tools/generate-unlock.sh` swaps its single flat `#9ece6a` fill
-for a top-to-bottom gradient `#d7e4f8` -> `#8fb4de`, the same run of light the
-window rim carries, and renders it at 520 px square with a transparent
-background.
+4.6 replaced Plymouth with `omarchy-splash` and SDDM with greetd. The splash and
+login screen draw Omarchy's own wordmark shaded from `accent`, over
+`background`, and `omarchy theme set` writes the colours to the ESP and
+`/var/lib/omarchy/login/colors`. A theme cannot ship an image for it; the old
+`unlock.png`, its preview, `brand/` and `tools/generate-unlock.sh` are gone.
+`splash_background` / `splash_foreground` / `splash_accent` / `splash_error` in
+`colors.toml` would override the colours alone; this theme sets none.
 
-Style -> Unlock is the **boot splash**, not the lock screen: the Quickshell lock
-screen always blurs the current wallpaper and a theme cannot redirect it.
-`omarchy.script` draws `unlock.png` centred at its native size and puts the
-password entry at `logo.y + logo.height + 40`, so a full-screen image pushes the
-LUKS prompt off the display, and an opaque background seams against Plymouth's
-flat fill. `preview-unlock.png` is the picker thumbnail; without it the theme is
-not listed under Style -> Unlock at all.
+## Glassy toggles and the theme's blur
 
-Both are byte-for-byte reproducible, so a rerun on an unchanged palette leaves
-git clean. The script hard-fails if the brand SVG ever stops carrying exactly
-one `fill="#9ece6a"`.
+`default.hypr.toggles` loads after the theme. The Glassy bar and dock toggles
+call `default.hypr.glass`, which sets Omarchy's blur (4 x 2, 0.75, 0.35) over
+the theme's, and the dock turns its toggle on whenever it shows a shelf (the
+default). `hyprland.lua` (extras) sets `package.loaded["default.hypr.glass"]`
+to a no-op; `bootstrap.lua` clears `default.hypr.*` on every reload, so another
+theme gets the real one. Check after any Omarchy update that
+`hyprctl getoption decoration:blur:passes` still reads 3.
 
 ## libadwaita tints its surfaces with the accent
 
@@ -123,7 +124,7 @@ one `fill="#9ece6a"`.
 `.navigation-sidebar`, `.content-pane` and `.view`. They are not redundant with
 the `--*-bg-color` variables above them: libadwaita 1.9 mixes
 `--accent-bg-color` into surface backgrounds from inside its widget rules, so
-with a neutral `--sidebar-bg-color` the Files sidebar still measured +8 blue.
+with a neutral `--sidebar-bg-color` the Nautilus sidebar still measured +8 blue.
 Pinning the surfaces as real properties is what fixes it; `docs/DESIGN.md` has
 the three-way measurement. Keep each pin equal to the variable it mirrors.
 
@@ -146,7 +147,7 @@ the three-way measurement. Keep each pin equal to the variable it mirrors.
 omarchy theme set abstract-black        # stderr must be empty: nothing dropped
 hyprctl configerrors                    # must be empty
 grep -r '{{' ~/.local/state/omarchy/current/theme/ \
-  --exclude-dir=tools --exclude-dir=docs --exclude-dir=brand \
+  --exclude-dir=tools --exclude-dir=docs \
   --exclude=README.md --exclude=CLAUDE.md    # must find nothing
 ```
 
@@ -155,22 +156,17 @@ Re-applying advances the wallpaper rotation; this machine pins it back with
 
 Editing `colors.toml` makes `preview.png` and `preview-full.png` stale
 (`PREVIEW_WORKSPACE=<n> ./tools/capture-preview.sh`, needs an empty
-workspace and Files closed; commit first, Neovim's git signs mark uncommitted lines in the
-shot) and `unlock.png` / `preview-unlock.png` stale
-(`./tools/generate-unlock.sh`).
-
-The boot splash is applied separately, only on request:
-
-```bash
-omarchy-plymouth-set-by-theme abstract-black   # sudo + mkinitcpio, takes a while
-```
+workspace; commit first, Neovim's git signs mark uncommitted lines in the
+shot). That script still opens Nautilus, which Omarchy 4.6 removed: it needs a
+GTK window to replace it before the previews can be retaken.
 
 ## Machine context
 
 `gtk.css` only reaches GTK apps through
 `~/.config/gtk-4.0/gtk.css -> ~/.local/state/omarchy/current/theme/gtk.css`.
 That symlink is machine config, not part of this repo. GTK parses CSS at
-startup, so Files needs `nautilus -q` before it repaints.
+startup, so an app repaints only when reopened. Files (`folio`) is Omarchy's
+own Qt app since 4.6 and reads `colors.toml` / `shell.toml`, not `gtk.css`.
 
 Git: this repo was initialised on `dev` and has no `main` yet, per the user's
 rule that `main` is only ever reached through a pull request.

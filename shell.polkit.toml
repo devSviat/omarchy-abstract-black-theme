@@ -7,4 +7,6 @@ text-error       = "#e5545a"
 border           = "hyprland.active-border"
 border-error     = "#e5545a"
 border-alpha     = 0.85
+scrim            = "#0b0b0b"
+scrim-alpha      = 0.5
 accent           = "#8fb4de"
