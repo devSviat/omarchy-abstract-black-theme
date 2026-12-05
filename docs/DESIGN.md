@@ -68,7 +68,7 @@ no edge of its own.
 
 The first cut of this palette shipped `#0b0b0e` / `#08080b` / `#17181c` — a
 blue channel 3 to 5 points above the red one. It looked neutral in isolation
-and was not: translucent surfaces stack, and in Files the sidebar
+and was not: translucent surfaces stack, and in Nautilus the sidebar
 (`--sidebar-bg-color` at 0.45 over `--window-bg-color` at 0.70) came out at
 `rgb(24, 25, 32)`, +8 blue, against content at `rgb(15, 15, 17)`, +2 — the +2
 being the wallpaper's own. The panel read plainly blue next to it.
@@ -84,7 +84,7 @@ and check a composited screenshot rather than the hex.
 
 ### libadwaita mixes the accent into its surfaces
 
-Neutralising the ramp was necessary and not sufficient: Files still showed a
+Neutralising the ramp was necessary and not sufficient: Nautilus still showed a
 sidebar at `rgb(19, 20, 27)`, +8 blue, with every background variable already
 neutral. libadwaita 1.9 mixes `--accent-bg-color` into its surface backgrounds
 from inside the widget rules, which read the accent directly — so overriding
@@ -144,39 +144,29 @@ field. Measured over the lattice wallpaper: windows land near `#0d0d0e`, while
 `#171717` at 0.62 puts the bar at about `#141515` — one step lighter, so it
 reads as chrome resting on the black rather than as a hole cut in it.
 
-Both only apply with the bar's own transparent mode off (Omarchy Menu → Style →
-Bar → Transparency); with it on the bar draws no background and no theme tint
-can reach it.
+Both apply in full only with the bar's background set to `opaque`
+(`omarchy bar background`). `glassy` caps the bar's alpha at 0.35 and `none`
+draws no background at all.
 
-## Unlock
+Since Omarchy 4.6 the Glassy bar and dock toggles load after the theme's
+`hyprland.lua` and call `default.hypr.glass`, which would replace this theme's
+blur with Omarchy's (4 × 2, brightness 0.75, vibrancy 0.35). The dock turns its
+toggle on whenever it shows a shelf, which is its default, so every full
+install hit it. `hyprland.lua` hands `require` a no-op for that module; the
+toggles' layer rules still frost the bar and the dock's shelf.
 
-`brand/omarchy-logo.svg` is the official Omarchy mark from
-https://omarchy.org/brand/ — the labyrinth "O". The brief explicitly asked for
-the mark and not `omarchy-wordmark.svg`, and asked for it in the theme's
-colours.
+## Unlock (retired in Omarchy 4.6)
 
-The file is a single path with one flat `fill="#9ece6a"`, so `unlock.png`
-swaps that for a top-to-bottom gradient `#d7e4f8` → `#8fb4de` — the same run
-of light as `hyprland_active_border`, so the splash and the window rims are
-lit identically.
-
-Size 520 px square. Plymouth's `omarchy.script` centres the logo at its native
-size and puts the password entry at `logo.y + logo.height + 40`; at 520 px on a
-1080-line screen the entry lands at y=840, comfortably on-screen, and the mark
-still reads as a mark rather than a wallpaper. The background stays transparent
-because Plymouth fills the screen with flat `background` first and an opaque
-rectangle would seam.
-
-`preview-unlock.png` reproduces that layout at 1920×1080. Its presence is what
-makes the theme appear under Style → Unlock at all.
-
-The Omarchy mark is a pending trademark of the Omarchy Foundation. It is used
-here only to identify Omarchy on the boot splash of an Omarchy theme, and
-`LICENSE` says the MIT grant does not extend to it.
+The theme first shipped `unlock.png`: the Omarchy labyrinth mark recoloured
+with the rim gradient `#d7e4f8` → `#8fb4de`, for Plymouth. Omarchy 4.6
+replaced Plymouth with its own boot splash, which draws the OMARCHY wordmark
+in bands shaded from `accent` and takes only colours from a theme
+(`background`, `foreground`, `accent`, `red`, each overridable with a
+`splash_*` key). The image, its preview and the brand SVG were removed.
 
 ## Verified on this machine
 
-Omarchy 4, Hyprland, single panel eDP-1 2560×1600 at scale 1.6.
+Omarchy 4.6.0, Hyprland 0.57.2, single panel eDP-1 2560×1600 at scale 1.6.
 
 ```
 omarchy theme set abstract-black   -> exit 0, stderr empty (nothing stripped)
