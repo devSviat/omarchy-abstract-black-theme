@@ -79,7 +79,7 @@ link step stops if a theme directory of that name already exists.
 
 ## Install
 
-The full theme. Needs Omarchy 4 (Hyprland with the Lua config and the Quickshell bar); last checked on Omarchy 4.6.0 with Hyprland 0.57.
+The full theme. Needs Omarchy 4 (Hyprland with the Lua config and the Quickshell bar); last checked on Omarchy 4.6.2 with Hyprland 0.57.
 
 1. **Get the repos** somewhere permanent — the theme points into them, so
    don't move or delete them afterwards. The theme's `hyprland.lua` lives in a
